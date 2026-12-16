@@ -1,0 +1,58 @@
+Files: 
+  '1-7': "peptide1_1-7/processed_All_Images_noback/all_results.csv"
+  '5-11': "peptide2_5-11/processed_All_Images_noback/all_results.csv"
+  '9-15': "peptide3_9-15/processed_All_Images_noback/all_results.csv"
+  '13-19': "peptide6_13-19/processed_All_Images_noback/all_results.csv"
+  '16-22': "peptide11_16-22/processed_All_Images_noback/all_results.csv"
+  '17-23': "peptide7_17-23/processed_All_Images_noback/all_results.csv"
+  '21-27': "peptide4_21-27/processed_All_Images_noback/all_results.csv"
+  '25-31': "peptide5_25-31/processed_All_Images_noback/all_results.csv"
+  '29-35': "peptide8_29-35/processed_All_Images_noback/all_results.csv"
+  '33-39': "peptide9_33-39/processed_All_Images_noback/all_results.csv"
+  # '10(16-22_m4)': "peptide10_16-22(m4)/processed_All_Images_noback/all_results.csv"
+  # '12(16-22_m3)': "peptide12_16-22(m3)/processed_All_Images_noback/all_results.csv"
+  '36-42': "peptide13_36-42/processed_All_Images_noback/all_results.csv"
+  # '17-23_Uncapped': "peptide14_17-23_uncapped/processed_All_Images_noback/all_results.csv"
+  'control': "control/processed_All_Images_noback/all_results.csv"
+
+Colours:
+  '1-7': "#E95A52"
+  '5-11': "#F29E3D"
+  '9-15': "#E6C84F"
+  '13-19': "#63B66D"
+  '16-22': "#4CC8F4"
+  '17-23': "#4C9BD3"
+  '21-27': "#E499DB"
+  '25-31': "#C599E2"
+  '29-35': "#5B7892"
+  '33-39': "#666666"
+  # '10(16-22_m4)': "#666666"
+  # '12(16-22_m3)': "#ffbb78"
+  '36-42': "#945200"
+  # '17-23_Uncapped': "#ff9896"
+  'control': "#D4C990"
+
+
+
+output_folder: "stats_output"
+
+particle_filter:
+  max_area: 10000000
+
+image_total_fluorescence_annotations:
+  enabled: false
+  fontsize: 6
+
+n_terminal_comparison_annotations:
+  enabled: true
+  # Star basis on plots:
+  #   holm_confirmatory = Holm within confirmatory_samples (per metric);
+  #                       all other samples use unadjusted P, marked with exploratory_marker
+  #   bh_all            = previous behaviour (BH q across all metrics and samples)
+  correction: "holm_confirmatory"
+  confirmatory_samples: ["16-22", "29-35", "33-39"]   # MD-predicted peptides
+  exploratory_marker: "†"
+  unannotated_samples: ["control"]
+
+statistical_tests:
+  mannwhitney_alternative: "greater"

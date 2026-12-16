@@ -1,0 +1,25 @@
+minutes_between_reads: 10
+index_increments: 96
+reads_to_skip_on_plot: 5
+average_every_n_timepoints: 10
+title_fontsize: 15
+axis_label_fontsize: 13
+tick_fontsize: 13
+legend_fontsize: 13
+output_dir: output
+
+group_colors:
+  1-7: "#f66a88"
+  5-11: "#fad44c"
+  9-15: "#feff4b"
+  13-19: "#b2e49c"
+  16-22(m4) (10): "#9467bd"
+  16-22: "#4cc8f4"
+  16-22 (m3) (12): "#e377c2"
+  17-23: "#4c9bd4"
+  17-23 (uncapped): "#7B68EE"
+  21-27: "#e49adc"
+  25-31: "#c599e3"
+  29-35: "#5a7893"
+  33-39: "#848884"
+  36-42: "#D3D3D3"

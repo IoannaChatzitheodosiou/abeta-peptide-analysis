@@ -1,0 +1,24 @@
+# OS / editor
+.DS_Store
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Raw data (not tracked: keep data alongside the code locally)
+*.tif
+*.tiff
+*.xls
+*.xlsx
+*.zip
+
+# Generated outputs
+*.csv
+*.pdf
+*.png
+*.jpg
+microscopy/*/processed_*/
+microscopy/stats_output/
+plate_assays/notebook_output/
+plate_assays/Ioanna_Figures_Export/
