@@ -7,8 +7,7 @@ so every image is one data point.
 
 ## Input
 
-One folder per sample inside `microscopy/`, with the raw `.tif` images in an
-`All_Images` subfolder (case-insensitive), e.g.:
+One folder of raw `.tif` images per sample, e.g.:
 
 ```
 microscopy/
@@ -17,10 +16,8 @@ microscopy/
   control/All_images/*.tif
 ```
 
-Sample folders are listed under `Files` in `plotsettings.yaml`. Each entry
-points at `<sample folder>/processed_All_Images_noback/all_results.csv`, but
-the script uses that path only to find the sample folder. It reads the images
-from `<sample folder>/All_Images`, and the CSV itself does not have to exist.
+`Files` in `plotsettings.yaml` maps each sample label to its image folder,
+relative to `microscopy/`. Every `.tif`/`.tiff` in that folder is measured.
 
 ## Running
 
@@ -61,7 +58,7 @@ Stars: `*` P < 0.05, `**` P < 0.01, `***` P < 0.001, `****` P < 0.0001.
 
 | Key | Meaning |
 |-----|---------|
-| `Files` | Sample label → `all_results.csv` path (sets the sample folder and plot order). Comment a line out to drop that sample. |
+| `Files` | Sample label → folder of raw images (also sets the plot order). Comment a line out to drop that sample. |
 | `Colours` | Sample label → box colour. |
 | `output_folder` | Where the CSV and PDF are written. |
 | `n_terminal_comparison_annotations.enabled` | Run the tests and draw stars. |

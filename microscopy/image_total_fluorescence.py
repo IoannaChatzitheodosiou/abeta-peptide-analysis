@@ -38,19 +38,6 @@ STAR_THRESHOLDS = [(1e-4, "****"), (1e-3, "***"), (1e-2, "**"), (5e-2, "*")]
 
 
 # ---------------------------------------------------------------- extraction
-def find_image_folder(results_csv):
-    """The raw-image folder for a sample, from its all_results.csv path.
-
-    plotsettings.yaml points at <sample>/processed_.../all_results.csv, and the
-    images sit in <sample>/All_Images (spelled All_images for the control).
-    """
-    sample_folder = os.path.dirname(os.path.dirname(results_csv))
-    for name in os.listdir(sample_folder):
-        if name.lower() == "all_images":
-            return os.path.join(sample_folder, name)
-    raise FileNotFoundError(f"No All_Images folder in {sample_folder}")
-
-
 def measure_image(path):
     """Total intensity of one image, plus how much of it is saturated."""
     pixels = tifffile.imread(path)
@@ -74,10 +61,14 @@ def measure_image(path):
 
 
 def extract(files):
-    """Measure every image of every sample."""
+    """Measure every image of every sample.
+
+    files maps each sample label to the folder holding its raw .tif images.
+    """
     rows = []
-    for sample, results_csv in files.items():
-        folder = find_image_folder(results_csv)
+    for sample, folder in files.items():
+        if not os.path.isdir(folder):
+            raise FileNotFoundError(f"Image folder for sample {sample!r} not found: {folder}")
         images = sorted(f for f in os.listdir(folder) if f.lower().endswith((".tif", ".tiff")))
         print(f"  {sample:8} {len(images):3} images  ({folder})")
         for name in images:
