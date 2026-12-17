@@ -71,10 +71,19 @@ Results go to `plate_assays/notebook_output/<dataset>/` and publication PDFs to
 across all four readouts into one table:
 
 ```bash
-python make_stats_table.py plate_assays microscopy         # both readouts
-python make_stats_table.py plate_assays                    # plate assays only
-python make_stats_table.py plate_assays microscopy -o out/ # write elsewhere
+python make_stats_table.py                             # finds the data folders itself
+python make_stats_table.py <plate dir> <microscopy dir>  # or name them
+python make_stats_table.py <plate dir> --no-microscopy   # plate assays only
+python make_stats_table.py -o out/                       # write elsewhere
 ```
+
+This repository holds no data, so the script works on whichever folders hold
+it. With no arguments it looks in the working directory and beside this
+repository for the one folder holding `ThT37-kinetics_graph.ipynb` with the
+plate-reader exports, and the one holding `plotsettings.yaml` with
+`stats_output/image_total_fluorescence.csv`. It prints the folders it picked.
+If several could match, it lists them and asks you to name one, rather than
+guess which dataset you meant.
 
 It writes to `plate_assays/notebook_output/stats_table/` by default:
 

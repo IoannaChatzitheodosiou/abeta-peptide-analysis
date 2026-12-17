@@ -12,11 +12,13 @@ are recomputed here from image_total_fluorescence.csv with the same one-sided
 Mann-Whitney U test that image_total_fluorescence.py applies.
 
 Usage:
-    python make_stats_table.py <plate_assays dir> [<microscopy dir>] [-o <out dir>]
+    python make_stats_table.py [<plate_assays dir>] [<microscopy dir>] [-o <out dir>]
 
 <plate_assays dir> holds the notebooks, the YAML files and the plate-reader
 exports. <microscopy dir> holds plotsettings.yaml and the stats_output folder
-written by image_total_fluorescence.py; omit it for plate assays only.
+written by image_total_fluorescence.py; pass --no-microscopy for plate assays
+only. Both are found automatically when exactly one folder nearby holds the
+data; otherwise pass them (the code and the data may live in different places).
 Writes stats_table_long.csv and stats_table.csv to the output folder
 (default <plate_assays dir>/notebook_output/stats_table/). Nothing else is touched.
 """
@@ -65,6 +67,80 @@ COLUMNS = [
     "Spread of unit differences", "Raw P", "Adjusted P", "Multiplicity correction",
     "Direction", "Direction matches MD", "Significant (adjusted P<0.05)",
 ]
+
+
+# ---------------------------------------------------------------- locating data
+NOTEBOOK_NAME = "ThT37-kinetics_graph.ipynb"
+PLATE_FILES = ["260716_ThT_37.xls", "260626_CV_37.xlsx", "cv_abeta_all_CV_42.xls"]
+MICROSCOPY_CSV = "image_total_fluorescence.csv"
+
+
+def plate_dir_problem(path):
+    """Why this folder cannot be used as the plate-assay folder, or None if it can."""
+    if not path.is_dir():
+        return "not a folder"
+    if not (path / NOTEBOOK_NAME).is_file():
+        return f"no {NOTEBOOK_NAME}"
+    missing = [f for f in PLATE_FILES if not (path / f).is_file()]
+    if missing:
+        return "plate-reader exports missing: " + ", ".join(missing)
+    return None
+
+
+def microscopy_dir_problem(path):
+    """Why this folder cannot be used as the microscopy folder, or None if it can."""
+    if not path.is_dir():
+        return "not a folder"
+    settings = path / "plotsettings.yaml"
+    if not settings.is_file():
+        return "no plotsettings.yaml"
+    import yaml
+    output_folder = (yaml.safe_load(settings.read_text()) or {}).get("output_folder", "")
+    if not (path / output_folder / MICROSCOPY_CSV).is_file():
+        return (f"no {output_folder}/{MICROSCOPY_CSV} "
+                f"(run image_total_fluorescence.py in this folder first)")
+    return None
+
+
+def locate(explicit, subfolder, problem, label):
+    """Validate the folder given, or find the one folder nearby that holds the data.
+
+    The code and the data may live in different folders, so rather than guess
+    between several candidates this reports them and asks for an explicit path.
+    """
+    if explicit is not None:
+        reason = problem(explicit)
+        if reason:
+            raise SystemExit(f"error: {explicit} cannot be used as the {label} folder: {reason}")
+        return explicit
+
+    here = Path.cwd().resolve()
+    script_dir = Path(__file__).resolve().parent
+    candidates, seen = [], set()
+    roots = [here, here / subfolder, script_dir / subfolder]
+    roots += sorted(p / subfolder for p in script_dir.parent.iterdir() if p.is_dir())
+    for path in roots:
+        path = path.resolve()
+        if path in seen:
+            continue
+        seen.add(path)
+        if problem(path) is None:
+            candidates.append(path)
+
+    if not candidates:
+        raise SystemExit(
+            f"error: no {label} folder found nearby. Pass one explicitly:\n"
+            f"    python {Path(__file__).name} <plate_assays dir> [<microscopy dir>]\n"
+            f"The {label} folder is the one holding "
+            + (f"{NOTEBOOK_NAME} and the plate-reader exports."
+               if label == "plate-assay" else
+               f"plotsettings.yaml and stats_output/{MICROSCOPY_CSV}."))
+    if len(candidates) > 1:
+        listing = "\n".join(f"    {p}" for p in candidates)
+        raise SystemExit(f"error: several possible {label} folders found; "
+                         f"pass the one you mean:\n{listing}")
+    print(f"Using {label} folder: {candidates[0]}")
+    return candidates[0]
 
 
 # ---------------------------------------------------------------- plate assays
@@ -297,25 +373,31 @@ def build_compact(long):
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("plate_dir", type=Path,
-                        help="folder with the notebooks, YAML files and plate-reader exports")
+    parser.add_argument("plate_dir", type=Path, nargs="?",
+                        help="folder with the notebooks, YAML files and plate-reader exports "
+                             "(found automatically when unambiguous)")
     parser.add_argument("microscopy_dir", type=Path, nargs="?",
-                        help="folder with plotsettings.yaml and stats_output (optional)")
+                        help="folder with plotsettings.yaml and stats_output")
+    parser.add_argument("--no-microscopy", action="store_true",
+                        help="plate assays only")
     parser.add_argument("-o", "--out", type=Path,
                         help="output folder (default <plate_dir>/notebook_output/stats_table)")
     args = parser.parse_args()
 
-    args.plate_dir = args.plate_dir.resolve()
-    if args.microscopy_dir:
-        args.microscopy_dir = args.microscopy_dir.resolve()
+    plate_dir = locate(args.plate_dir.resolve() if args.plate_dir else None,
+                       "plate_assays", plate_dir_problem, "plate-assay")
+    microscopy_dir = None
+    if not args.no_microscopy:
+        microscopy_dir = locate(args.microscopy_dir.resolve() if args.microscopy_dir else None,
+                                "microscopy", microscopy_dir_problem, "microscopy")
     out_dir = (args.out.resolve() if args.out
-               else args.plate_dir / "notebook_output" / "stats_table")
+               else plate_dir / "notebook_output" / "stats_table")
 
     print("Plate assays:")
-    rows = plate_assay_rows(args.plate_dir)
-    if args.microscopy_dir:
+    rows = plate_assay_rows(plate_dir)
+    if microscopy_dir:
         print("Microscopy:")
-        rows += microscopy_rows(args.microscopy_dir)
+        rows += microscopy_rows(microscopy_dir)
 
     long = pd.DataFrame(rows)[COLUMNS]
     compact = build_compact(long)
