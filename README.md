@@ -11,6 +11,7 @@ are not (see `.gitignore`).
 ## Layout
 
 ```
+make_stats_table.py             # statistics table: one row per MD hypothesis per assay
 microscopy/
   image_total_fluorescence.py  # sums each raw image, plots per sample, tests vs N-terminal peptides
   plotsettings.yaml            # samples, colours, output folder and test settings
@@ -63,3 +64,43 @@ python image_total_fluorescence.py   # -> stats_output/
 read their files from the working directory) and run a notebook top to bottom.
 Results go to `plate_assays/notebook_output/<dataset>/` and publication PDFs to
 `plate_assays/Ioanna_Figures_Export/`.
+
+## Statistics table
+
+`make_stats_table.py` collects the statistics for each MD-predicted hypothesis
+across all four readouts into one table:
+
+```bash
+python make_stats_table.py plate_assays microscopy         # both readouts
+python make_stats_table.py plate_assays                    # plate assays only
+python make_stats_table.py plate_assays microscopy -o out/ # write elsewhere
+```
+
+It writes to `plate_assays/notebook_output/stats_table/` by default:
+
+- `stats_table_long.csv`: one row per hypothesis per assay, with the test used,
+  group means and SDs, mean and median difference, effect size, interval, raw
+  and multiplicity-adjusted P, direction, and the significance verdict.
+- `stats_table.csv`: the compact version, hypotheses as rows and assays as
+  columns, ending in a count of predictions supported.
+
+The plate-assay numbers are not recomputed: the script runs the statistics
+cells of `ThT37-kinetics_graph.ipynb` for each dataset, so the means and P
+values are identical to the notebooks and to the exported
+`notebook_output/<dataset>/statistical_analysis/` CSVs. It reads the plate
+files and writes only to the output folder. Microscopy numbers come from
+`microscopy/stats_output/image_total_fluorescence.csv`, so run
+`image_total_fluorescence.py` first; they use the same one-sided Mann-Whitney U
+test against the pooled N-terminal images, with Holm correction inside each
+family.
+
+Two conventions worth knowing when reading the table:
+
+- The plate assays have 3 matched runs, so no confidence interval is reported
+  for them; the notebook's `Not estimated defensibly (n=3)` is carried through,
+  with the per-run spread given instead. Microscopy, with 15 images per sample,
+  gets a percentile bootstrap interval.
+- Direction follows the test. For the plate permutation tests that is the mean
+  difference; for the rank-based microscopy test it is the rank-biserial `r`,
+  because a few very bright reference images can pull the mean difference
+  negative while most target images still rank higher (Aβ33–39 is such a case).
